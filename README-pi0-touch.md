@@ -6,8 +6,8 @@ SeedSignerOS for a Pi Zero / Zero W with the Waveshare 2.8in DPI LCD
 Build:
 
     ./opt/build.sh --pi0-touch \
-      --app-repo https://github.com/TheIcarusWings/seedsigner.git \
-      --app-branch touchscreen-dpi28
+      --app-repo=https://github.com/TheIcarusWings/seedsigner.git \
+      --app-branch=touchscreen-dpi28
 
 vs the stock pi0 board:
 
