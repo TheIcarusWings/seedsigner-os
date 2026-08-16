@@ -1,0 +1,59 @@
+# SeedSignerOS — Pi Zero / Zero W + Waveshare 2.8" DPI LCD (480x640 touch)
+# Final signer image: radios and USB gadget disabled, no networking anywhere.
+
+start_file=start_x.elf
+fixup_file=fixup_x.dat
+
+# Kernel location
+kernel=zImage
+
+# Camera (OV5647) needs the GPU firmware + memory
+start_x=1
+gpu_mem=128
+
+# Boot speed / silence
+boot_delay=0
+disable_splash=1
+
+# Force LCD, disable HDMI
+ignore_lcd=0
+hdmi_ignore_hotplug=1
+disable_hdmi=1
+
+# DPI GPIO assignments for RGB666 (18-bit color)
+gpio=0-9=a2
+gpio=12-17=a2
+gpio=20-25=a2
+
+# Enable DPI display (legacy firmware mode)
+enable_dpi_lcd=1
+display_default_lcd=1
+
+# DPI timing mode
+dpi_group=2
+dpi_mode=87
+
+# RGB666 output format (18-bit)
+dpi_output_format=0x7F206
+
+# 480x640 @ 60Hz timing for 2.8" DPI
+hdmi_timings=480 0 26 16 10 640 0 25 10 15 0 0 0 60 0 32000000 1
+
+# Use Waveshare overlays (handles backlight GPIO 18 properly)
+dtoverlay=waveshare-28dpi-3b-4b
+dtoverlay=waveshare-28dpi-3b
+dtoverlay=waveshare-touch-28dpi
+
+extra_transpose_buffer=2
+
+# I2C for touch (the overlay adds a bit-banged i2c-gpio bus for the GT911)
+dtparam=i2c_arm=on
+
+# SPI conflicts with the DPI pin mux; audio unused
+dtparam=spi=off
+dtparam=audio=off
+
+# Air-gap hardening: no radios even on a Zero W (final target Zero v1.3 has
+# none, but the image must be safe on either board). No dwc2/USB gadget.
+dtoverlay=disable-wifi
+dtoverlay=disable-bt

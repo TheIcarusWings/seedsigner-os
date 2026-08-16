@@ -16,6 +16,7 @@ help()
   Pi Board: (only one allowed)
   -a, --all         Build for all supported pi boards
       --pi0         Build for pi0 and pi0w
+      --pi0-touch   Build for pi0 with the Waveshare 2.8in DPI touchscreen
       --pi2         Build for pi2
       --pi02w       Build for pi02w and pi3
       --pi4         Build for pi4 and pi4cmio
@@ -256,6 +257,9 @@ while (( "$#" )); do
   --pi0)
     PI0_FLAG=0; ((ARCH_CNT=ARCH_CNT+1)); shift
     ;;
+  --pi0-touch)
+    PI0_TOUCH_FLAG=0; ((ARCH_CNT=ARCH_CNT+1)); shift
+    ;;
   --pi2)
     PI2_FLAG=0; ((ARCH_CNT=ARCH_CNT+1)); shift
     ;;
@@ -368,6 +372,11 @@ fi
 # Build only for pi0, pi0w, and pi1
 if ! [ -z ${PI0_FLAG} ]; then
   build_image "pi0${DEVARG}" "${CLEAN_ARG}" "${SKIPREPO_ARG}"
+fi
+
+# Build for pi0 with the Waveshare 2.8in DPI touchscreen
+if ! [ -z ${PI0_TOUCH_FLAG} ]; then
+  build_image "pi0-touch" "${CLEAN_ARG}" "${SKIPREPO_ARG}"
 fi
 
 # Build only for pi2
