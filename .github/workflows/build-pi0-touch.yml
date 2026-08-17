@@ -14,7 +14,7 @@ on:
         default: https://github.com/TheIcarusWings/seedsigner.git
       app_branch:
         description: App branch
-        default: touchscreen-dpi28
+        default: dev
   push:
     branches: [waveshare-28dpi]
     paths:
@@ -63,7 +63,7 @@ jobs:
       - name: Build image
         env:
           APP_REPO: ${{ inputs.app_repo || 'https://github.com/TheIcarusWings/seedsigner.git' }}
-          APP_BRANCH: ${{ inputs.app_branch || 'touchscreen-dpi28' }}
+          APP_BRANCH: ${{ inputs.app_branch || 'dev' }}
         run: |
           mkdir -p images .buildroot_dl .ccache .buildroot-ccache
           case "$APP_REPO" in
