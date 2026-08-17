@@ -57,3 +57,7 @@ dtparam=audio=off
 # none, but the image must be safe on either board). No dwc2/USB gadget.
 dtoverlay=disable-wifi
 dtoverlay=disable-bt
+
+# [diag] pulse the ACT LED once the kernel is up. Steady double-blink
+# means the kernel booted; dark means it never got there.
+dtparam=act_led_trigger=heartbeat
