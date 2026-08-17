@@ -1,0 +1,96 @@
+name: Build pi0-touch image
+
+# Builds the Waveshare 2.8in DPI touchscreen image on GitHub's runners.
+#
+# Runners are native amd64, which is both fast (no emulation) and the platform
+# upstream documents for reproducible builds, so hashes here are comparable to
+# an official release build. A local build on an arm64 Mac is neither.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_repo:
+        description: SeedSigner app repo to bake in
+        default: https://github.com/TheIcarusWings/seedsigner.git
+      app_branch:
+        description: App branch
+        default: touchscreen-dpi28
+  push:
+    branches: [waveshare-28dpi]
+    paths:
+      - 'opt/pi0-touch/**'
+      - 'opt/build.sh'
+      - 'Dockerfile'
+      - '.github/workflows/build-pi0-touch.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Buildroot needs 20-30GB and a cold build can take a couple of hours.
+    timeout-minutes: 350
+
+    steps:
+      - name: Reclaim runner disk
+        # A stock runner leaves ~14GB free, under buildroot's 20-30GB need.
+        # Dropping the preinstalled toolchains we do not use frees ~25GB more.
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /usr/local/share/boost /usr/local/lib/node_modules \
+                      "$AGENT_TOOLSDIRECTORY" || true
+          sudo apt-get clean
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Restore buildroot caches
+        # The download cache is the big win (no re-fetching every tarball).
+        # The buildroot output tree itself is far too large to cache here, so
+        # every run is a cold build; that is the tradeoff for a hands-off box.
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildroot_dl
+            .ccache
+            .buildroot-ccache
+          key: br-pi0-touch-${{ hashFiles('opt/pi0-touch/configs/*_defconfig') }}-${{ github.run_id }}
+          restore-keys: |
+            br-pi0-touch-${{ hashFiles('opt/pi0-touch/configs/*_defconfig') }}-
+            br-pi0-touch-
+
+      - name: Build image
+        env:
+          APP_REPO: ${{ inputs.app_repo || 'https://github.com/TheIcarusWings/seedsigner.git' }}
+          APP_BRANCH: ${{ inputs.app_branch || 'touchscreen-dpi28' }}
+        run: |
+          mkdir -p images .buildroot_dl .ccache .buildroot-ccache
+          case "$APP_REPO" in
+            https://github.com/*.git) ;;
+            *) echo "refusing app repo outside github https: $APP_REPO"; exit 1 ;;
+          esac
+          case "$APP_BRANCH" in
+            *[!A-Za-z0-9._/-]*) echo "refusing branch name: $APP_BRANCH"; exit 1 ;;
+          esac
+          export SS_ARGS="--pi0-touch --app-repo=$APP_REPO --app-branch=$APP_BRANCH"
+          docker compose up --exit-code-from build-images
+
+      - name: Report result
+        if: always()
+        run: |
+          ls -la images/ || true
+          for f in images/*.img; do
+            [ -e "$f" ] || continue
+            echo "$f  $(du -h "$f" | cut -f1)"
+            sha256sum "$f"
+          done
+
+      - name: Upload image
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seedsigner-pi0-touch
+          path: images/*.img
+          if-no-files-found: error
+          retention-days: 14
