@@ -61,3 +61,8 @@ dtoverlay=disable-bt
 # [diag] pulse the ACT LED once the kernel is up. Steady double-blink
 # means the kernel booted; dark means it never got there.
 dtparam=act_led_trigger=heartbeat
+
+# [serial-debug] firmware boot log + PL011 for the kernel
+enable_uart=1
+uart_2ndstage=1
+dtoverlay=disable-bt

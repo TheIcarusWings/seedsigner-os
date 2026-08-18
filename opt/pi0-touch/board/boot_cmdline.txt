@@ -1,1 +1,1 @@
-console=null quiet loglevel=0 vt.global_cursor_default=0 consoleblank=0 logo.nologo spidev.bufsiz=131072
+console=ttyAMA0,115200 earlycon=pl011,0x20201000 loglevel=7 ignore_loglevel spidev.bufsiz=131072
